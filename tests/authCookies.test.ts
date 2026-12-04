@@ -95,5 +95,4 @@ describe('auth cookies get an explicit SameSite=Lax', () => {
     expect(apiMock.get).toHaveBeenCalledWith('auth/session', expect.anything());
     expectSecureAuthCookies();
   });
-
 });
