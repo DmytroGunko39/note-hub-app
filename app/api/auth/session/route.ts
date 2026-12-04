@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { api } from '../../api';
-import { parse } from 'cookie';
 import { isAxiosError } from 'axios';
 import { logErrorResponse } from '../../_utils/utils';
+import { setAuthCookies } from '../../_utils/authCookies';
 
 export async function GET() {
   try {
@@ -25,26 +25,7 @@ export async function GET() {
     const setCookie = apiRes.headers['set-cookie'];
 
     // Update refreshToken cookie if backend sends a new one
-    if (setCookie) {
-      const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
-      for (const cookieStr of cookieArray) {
-        const parsed = parse(cookieStr);
-        const options = {
-          expires: parsed.Expires ? new Date(parsed.Expires) : undefined,
-          path: parsed.Path || '/',
-          maxAge: parsed['Max-Age'] ? Number(parsed['Max-Age']) : undefined,
-          httpOnly: true,
-          secure: true,
-        };
-
-        if (parsed.refreshToken) {
-          cookieStore.set('refreshToken', parsed.refreshToken, options);
-        }
-        if (parsed.sessionId) {
-          cookieStore.set('sessionId', parsed.sessionId, options);
-        }
-      }
-    }
+    setAuthCookies(cookieStore, setCookie);
 
     // Return response with accessToken in body (client stores in memory)
     return NextResponse.json(apiRes.data, { status: 200 });
