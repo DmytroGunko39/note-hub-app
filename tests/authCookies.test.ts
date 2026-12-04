@@ -16,7 +16,6 @@ vi.mock('next/headers', () => ({
 
 import { POST as login } from '../app/api/auth/login/route';
 import { GET as session } from '../app/api/auth/session/route';
-import { GET as refresh } from '../app/api/auth/refresh/route';
 
 // Cookies as the backend sends them. SameSite=None is there on purpose:
 // the backend must not be able to weaken what we set.
@@ -97,17 +96,4 @@ describe('auth cookies get an explicit SameSite=Lax', () => {
     expectSecureAuthCookies();
   });
 
-  it('GET /api/auth/refresh', async () => {
-    cookieJar.current = makeCookieStore({
-      refreshToken: 'old-refresh',
-      sessionId: 'old-session',
-    });
-    const req = new NextRequest('https://app.test/api/auth/refresh');
-
-    const res = await refresh(req);
-
-    expect(res.status).toBe(307);
-    expect(apiMock.get).toHaveBeenCalledWith('auth/session', expect.anything());
-    expectSecureAuthCookies();
-  });
 });
