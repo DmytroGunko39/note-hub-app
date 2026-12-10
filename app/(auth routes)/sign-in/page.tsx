@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import css from './SignInPage.module.css';
+import PasswordInput from '@/components/PasswordInput/PasswordInput';
 import { LoginRequestData } from '@/types/types';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -54,11 +55,11 @@ export default function SignInPage() {
 
           <div className={css.formGroup}>
             <label htmlFor="password">Password</label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               name="password"
               className={css.input}
+              autoComplete="current-password"
               required
             />
           </div>
@@ -80,7 +81,9 @@ export default function SignInPage() {
 
         <p className={css.switchAuth}>
           Don&apos;t have an account?{' '}
-          <Link href="/sign-up" className={css.switchLink}>Sign up</Link>
+          <Link href="/sign-up" className={css.switchLink}>
+            Sign up
+          </Link>
         </p>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import css from './ResetPasswordPage.module.css';
+import PasswordInput from '@/components/PasswordInput/PasswordInput';
 import { resetPassword } from '@/lib/api/clientApi';
 
 export default function ResetPasswordPage() {
@@ -59,10 +60,9 @@ export default function ResetPasswordPage() {
 
         <div className={css.formGroup}>
           <label htmlFor="password">New password</label>
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             minLength={12}
             autoComplete="new-password"
             required
@@ -72,10 +72,9 @@ export default function ResetPasswordPage() {
 
         <div className={css.formGroup}>
           <label htmlFor="confirmPassword">Confirm password</label>
-          <input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             minLength={12}
             autoComplete="new-password"
             required

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { registerUser } from '@/lib/api/clientApi';
 import css from './SignUpPage.module.css';
+import PasswordInput from '@/components/PasswordInput/PasswordInput';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { useState } from 'react';
@@ -47,11 +48,11 @@ export default function SignUpPage() {
 
           <div className={css.formGroup}>
             <label htmlFor="password">Password</label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               name="password"
               className={css.input}
+              autoComplete="new-password"
               required
             />
           </div>
