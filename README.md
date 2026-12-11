@@ -2,6 +2,16 @@
 
 A full-stack note-taking app built with Next.js 15 (App Router) and React 19. NoteHub lets users sign up, organize notes by tags, search and paginate through them, and manage their profile — all wrapped in a custom-built dark premium UI.
 
+**Live demo:** https://note-hub-dg.vercel.app
+
+This repository contains the **web client** only. The REST API it talks to is a separate
+repository that I built as well:
+
+**API:** [DmytroGunko39/Notehub-backend](https://github.com/DmytroGunko39/Notehub-backend) —
+Express 5, MongoDB/Mongoose, token authentication with refresh, a Vitest + Supertest test
+suite (unit tests and integration tests against an in-memory MongoDB), and CI on GitHub
+Actions.
+
 ## Features
 
 - **Authentication** — sign up, sign in, forgot/reset password, and session-based auth via httpOnly cookies
@@ -26,11 +36,11 @@ A full-stack note-taking app built with Next.js 15 (App Router) and React 19. No
 The app follows a **Backend-for-Frontend (BFF) proxy pattern**:
 
 - The browser talks only to Next.js API routes under `app/api/`
-- Those route handlers proxy requests to the real backend, attaching/refreshing auth tokens server-side
+- Those route handlers proxy requests to the [NoteHub API](https://github.com/DmytroGunko39/Notehub-backend), attaching/refreshing auth tokens server-side
 - This keeps the `refreshToken` in an httpOnly cookie (never exposed to client JS) and avoids CORS issues entirely
 
 ```
-Browser → Next.js API routes (app/api/*) → External backend
+Browser → Next.js API routes (app/api/*) → NoteHub API (Express 5 / MongoDB)
 ```
 
 ### Project structure
@@ -90,3 +100,5 @@ types/                shared TypeScript types
 ## Deployment
 
 The app is deployed on [Vercel](https://vercel.com). Make sure `NEXT_PUBLIC_API_URL` is set to the deployed app's own URL (not the backend), since all client requests are proxied through the app's own API routes.
+
+The [NoteHub API](https://github.com/DmytroGunko39/Notehub-backend) is deployed separately on [Render](https://render.com). On the free tier the first request after a period of inactivity can take up to a minute while the service wakes up.
