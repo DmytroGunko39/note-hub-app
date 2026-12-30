@@ -72,19 +72,13 @@ describe('POST /api/auth/logout checks Origin', () => {
     ['another port', 'https://app.test:8443'],
     ['"null" (sandboxed iframe)', 'null'],
     ['an empty value', ''],
-  ])('foreign origin gets 403 and keeps cookies: %s', async (_name, origin) => {
+    ['no Origin header', undefined],
+  ])('anything else gets 403 and keeps cookies: %s', async (_name, origin) => {
     const res = await logout(logoutRequest('app.test', origin));
 
     expect(res.status).toBe(403);
     expect(apiMock.post).not.toHaveBeenCalled();
     expect(responseHeaders.getSetCookie()).toEqual([]);
     expect(res.headers.getSetCookie()).toEqual([]);
-  });
-
-  it('missing origin still logs out', async () => {
-    const res = await logout(logoutRequest('app.test'));
-
-    expect(res.status).toBe(204);
-    expectCookiesCleared();
   });
 });
