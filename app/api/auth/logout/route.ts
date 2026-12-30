@@ -3,12 +3,12 @@ import { api } from '../../api';
 import { cookies } from 'next/headers';
 import { isAxiosError } from 'axios';
 import { logErrorResponse } from '../../_utils/utils';
-import { hasForeignOrigin } from '../../_utils/origin';
+import { isOwnOrigin } from '../../_utils/origin';
 
 export async function POST(request: Request) {
   // Must come before the try block: its catch clears the auth cookies on any
   // backend error, which is how another site could log the user out.
-  if (hasForeignOrigin(request)) {
+  if (!isOwnOrigin(request)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
