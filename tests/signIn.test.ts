@@ -3,14 +3,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
-const { router, loginUser } = vi.hoisted(() => ({
-  router: { push: vi.fn(), refresh: vi.fn() },
+const { assign, loginUser, query } = vi.hoisted(() => ({
+  assign: vi.fn(),
   loginUser: vi.fn(),
+  query: { current: '' },
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => router,
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(query.current),
 }));
 vi.mock('@/lib/api/clientApi', () => ({ loginUser }));
 
@@ -19,12 +19,12 @@ import SignInPage from '../app/(auth routes)/sign-in/page';
 let container: HTMLElement;
 let root: Root;
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('location', { assign });
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
-  await act(async () => root.render(createElement(SignInPage)));
 });
 
 afterEach(async () => {
@@ -33,7 +33,9 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function submit() {
+async function signIn(search = '') {
+  query.current = search;
+  await act(async () => root.render(createElement(SignInPage)));
   const form = container.querySelector('form')!;
   form.querySelector<HTMLInputElement>('[name=email]')!.value = 'a@b.c';
   form.querySelector<HTMLInputElement>('[name=password]')!.value = 'secret';
@@ -41,32 +43,39 @@ async function submit() {
 }
 
 describe('sign-in page', () => {
-  it('drops the router cache after a successful login', async () => {
-    // Without this, links prefetched while logged out keep their cached
-    // redirect to /sign-in and the user looks logged out.
-    loginUser.mockResolvedValue({ accessToken: 'access', user: { name: 'A' } });
+  const session = { accessToken: 'access', user: { name: 'A' } };
 
-    await submit();
+  it('opens the page the user was going to', async () => {
+    loginUser.mockResolvedValue(session);
+
+    await signIn('next=%2Fnotes%2Ffilter%2FAll');
 
     expect(loginUser).toHaveBeenCalledWith({
       email: 'a@b.c',
       password: 'secret',
     });
-    expect(router.push).toHaveBeenCalledWith('/profile');
-    expect(router.refresh).toHaveBeenCalledTimes(1);
-    // Refreshing before the login answer would cache the redirect again.
-    expect(router.refresh.mock.invocationCallOrder[0]).toBeGreaterThan(
-      router.push.mock.invocationCallOrder[0],
-    );
+    // A full page load, not router.push: see the comment in the page.
+    expect(assign.mock.calls).toEqual([['/notes/filter/All']]);
+  });
+
+  it('opens the profile when there is no next page', async () => {
+    loginUser.mockResolvedValue(session);
+    await signIn();
+    expect(assign.mock.calls).toEqual([['/profile']]);
+  });
+
+  it('never leaves our site', async () => {
+    loginUser.mockResolvedValue(session);
+    await signIn('next=https://evil.test/');
+    expect(assign.mock.calls).toEqual([['/profile']]);
   });
 
   it('stays on the page with an error after a failed login', async () => {
     loginUser.mockRejectedValue(new Error('Wrong password'));
 
-    await submit();
+    await signIn('next=/notes/filter/All');
 
     expect(container.textContent).toContain('Wrong password');
-    expect(router.push).not.toHaveBeenCalled();
-    expect(router.refresh).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
   });
 });
