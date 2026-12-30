@@ -1,10 +1,21 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { isOwnOrigin } from './app/api/_utils/origin';
 
 const privateRoutes = ['/profile', '/notes'];
 const publicRoutes = ['/sign-in', '/sign-up'];
 
+// Methods that must not change state. Any other method needs a proven own
+// Origin, so a method nobody thought about is refused, not allowed.
+const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+
 export async function middleware(request: NextRequest) {
+  // CSRF protection for every /api/* route, new ones included. There is no
+  // path check here on purpose: the matcher below decides what is covered.
+  if (!safeMethods.includes(request.method) && !isOwnOrigin(request)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
   const cookieStore = await cookies();
   const { pathname } = request.nextUrl;
   const refreshToken = cookieStore.get('refreshToken')?.value;
@@ -41,5 +52,11 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/profile/:path*', '/sign-in', '/sign-up', '/notes/:path*'],
+  matcher: [
+    '/api/:path*',
+    '/profile/:path*',
+    '/sign-in',
+    '/sign-up',
+    '/notes/:path*',
+  ],
 };
