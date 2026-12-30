@@ -24,6 +24,9 @@ const AuthNavigation = () => {
     await logOutUser();
     clearAuth();
     router.replace('/sign-in');
+    // While logged in, links to /sign-up were prefetched as redirects to the
+    // home page. Drop that cache, or they keep leading there after logout.
+    router.refresh();
   };
 
   // Reserve the buttons' space while the session check runs
