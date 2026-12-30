@@ -26,6 +26,9 @@ export default function SignInPage() {
         setAccessToken(response.accessToken);
         setUser(response.user);
         router.push('/profile');
+        // Links to private pages seen while logged out were prefetched as
+        // redirects to /sign-in. Drop that cache, or they keep leading here.
+        router.refresh();
       }
     } catch (err) {
       if (err instanceof Error) {
