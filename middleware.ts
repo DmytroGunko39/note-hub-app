@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { isOwnOrigin } from './app/api/_utils/origin';
+import { privateRoutes } from './lib/nextPath';
 
-const privateRoutes = ['/profile', '/notes'];
 const publicRoutes = ['/sign-in', '/sign-up'];
 
 // Methods that must not change state. Any other method needs a proven own

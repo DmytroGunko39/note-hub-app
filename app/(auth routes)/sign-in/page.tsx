@@ -6,12 +6,12 @@ import css from './SignInPage.module.css';
 import PasswordInput from '@/components/PasswordInput/PasswordInput';
 import { LoginRequestData } from '@/types/types';
 import { useAuthStore } from '@/lib/store/authStore';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { loginUser } from '@/lib/api/clientApi';
+import { safeNextPath } from '@/lib/nextPath';
 
 export default function SignInPage() {
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const setUser = useAuthStore((state) => state.setUser);
@@ -25,10 +25,10 @@ export default function SignInPage() {
       if (response) {
         setAccessToken(response.accessToken);
         setUser(response.user);
-        router.push('/profile');
-        // Links to private pages seen while logged out were prefetched as
-        // redirects to /sign-in. Drop that cache, or they keep leading here.
-        router.refresh();
+        // A full page load on purpose. Links seen while logged out were
+        // prefetched as redirects to /sign-in, and router.push would follow
+        // that cached answer instead of opening the page.
+        window.location.assign(safeNextPath(searchParams.get('next')));
       }
     } catch (err) {
       if (err instanceof Error) {
