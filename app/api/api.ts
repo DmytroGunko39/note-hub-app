@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+// Server only: without the NEXT_PUBLIC_ prefix it never gets into browser code.
+// No default value on purpose, so a missing variable cannot lead to production.
+const backendUrl = process.env.BACKEND_URL;
+
+if (!backendUrl) {
+  throw new Error('BACKEND_URL is missing in environment variables');
+}
+
 export const api = axios.create({
-  baseURL: 'https://notehub-backend-nke3.onrender.com',
+  baseURL: backendUrl,
   withCredentials: true,
 });
 
