@@ -1,14 +1,15 @@
 import axios, { AxiosError, AxiosResponse } from 'axios';
 import { useAuthStore } from '@/lib/store/authStore';
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL + '/api';
+// Check the variable itself: after adding '/api' the string is never empty.
+const appUrl = process.env.NEXT_PUBLIC_API_URL;
 
-if (!baseURL) {
+if (!appUrl) {
   throw new Error('NEXT_PUBLIC_API_URL is missing in environment variables');
 }
 
 export const api = axios.create({
-  baseURL,
+  baseURL: `${appUrl}/api`,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
